@@ -10,12 +10,18 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
+import os
 from pathlib import Path
+import dj_database_url
+from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = 'django-insecure-flyrank-crud-secret-key'
-DEBUG = True
+# Load .env file
+load_dotenv(BASE_DIR / '.env')
+
+SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-flyrank-crud-secret-key')
+DEBUG = os.getenv('DEBUG', 'True') == 'True'
 ALLOWED_HOSTS = ['*']
 
 INSTALLED_APPS = [
@@ -59,11 +65,13 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'task_project.wsgi.application'
 
+# PostgreSQL Database Configuration from DATABASE_URL
+DATABASE_URL = os.getenv('DATABASE_URL', 'postgres://postgres:dev@localhost:5432/tasks')
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'tasks.db',
-    }
+    'default': dj_database_url.config(
+        default=DATABASE_URL,
+        conn_max_age=600
+    )
 }
 
 LANGUAGE_CODE = 'en-us'
